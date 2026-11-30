@@ -29,6 +29,26 @@ def main():
         else:
             arg = args[0]
 
+    if args and args[0] == "diag":
+        from lib import glasses
+        import subprocess
+        for host in glasses.HOSTS:
+            common.log("diag %s tcp=%s udproute=%s arp=%s" % (
+                host, glasses.probe(host), glasses.route_present(host),
+                glasses.arp_reachable(host)))
+        for cmd in (["/system/bin/ip", "-o", "-4", "addr"],):
+            try:
+                out = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+                common.log("diag ip: %s%s" % (out.stdout.strip()[:600], out.stderr.strip()[:200]))
+            except Exception as exc:
+                common.log("diag ip failed: %r" % exc, xbmc.LOGERROR)
+        try:
+            with open("/sys/class/net/eth1/carrier") as handle:
+                common.log("diag eth1 carrier=%s" % handle.read().strip())
+        except Exception as exc:
+            common.log("diag carrier failed: %r" % exc, xbmc.LOGERROR)
+        return
+
     if args and args[0].startswith("set:"):
         addon = xbmcaddon.Addon()
         for pair in args[0][4:].split(","):

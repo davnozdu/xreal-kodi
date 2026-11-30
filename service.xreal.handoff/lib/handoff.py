@@ -171,7 +171,13 @@ def run(path=None, position=None, title=None, source="manual", force=False,
         if title is None:
             title = playing_title(player, path)
 
-        if not force and common.sb("require_glasses", True) and not glasses.connected():
+        # Automatic mode must not steal playback when the glasses are away; an explicit
+        # button press is user intent, so it is allowed to try even when the glasses
+        # launcher is not answering yet (a failed launch resumes playback in Kodi).
+        if not force and source == "auto" and not glasses.connected():
+            raise HandoffError("glasses not connected", 32033)
+        if not force and source != "auto" and common.sb("require_glasses", False) \
+                and not glasses.connected():
             raise HandoffError("glasses not connected", 32033)
 
         url = media_url(path, allow_proxy)
