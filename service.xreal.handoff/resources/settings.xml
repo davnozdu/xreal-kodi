@@ -30,8 +30,8 @@
                     <control type="number" format="integer"/>
                 </setting>
                 <setting id="require_glasses" type="boolean" label="32016" help="32017">
-                    <level>0</level>
-                    <default>true</default>
+                    <level>2</level>
+                    <default>false</default>
                     <control type="toggle"/>
                 </setting>
                 <setting id="resume" type="boolean" label="32018" help="32019">

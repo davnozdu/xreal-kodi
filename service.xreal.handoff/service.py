@@ -113,10 +113,6 @@ class Service(object):
                 common.log("auto: %.0fs is below the %ds threshold" % (duration, minimum))
                 handed = path
                 continue
-            if common.sb("auto_glasses_only", True) and not glasses.connected():
-                common.log("auto: glasses not connected, keeping it in kodi")
-                handed = path
-                continue
             position = 0
             try:
                 position = int(player.getTime() * 1000)

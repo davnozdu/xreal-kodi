@@ -171,14 +171,10 @@ def run(path=None, position=None, title=None, source="manual", force=False,
         if title is None:
             title = playing_title(player, path)
 
-        # Automatic mode must not steal playback when the glasses are away; an explicit
-        # button press is user intent, so it is allowed to try even when the glasses
-        # launcher is not answering yet (a failed launch resumes playback in Kodi).
-        if not force and source == "auto" and not glasses.connected():
-            raise HandoffError("glasses not connected", 32033)
-        if not force and source != "auto" and common.sb("require_glasses", False) \
-                and not glasses.connected():
-            raise HandoffError("glasses not connected", 32033)
+        # No glasses gate: Kodi only tells the player what to play, the player decides
+        # whether to stream to the glasses or play locally. The probe is for logs only.
+        common.log("glasses %s (not a blocker)" % ("up" if glasses.connected() else "quiet"),
+                   xbmc.LOGDEBUG)
 
         url = media_url(path, allow_proxy)
         common.log("%s handoff: %s -> %s (%.1fs)" % (
