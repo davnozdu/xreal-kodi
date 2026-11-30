@@ -24,7 +24,7 @@ def _quote(value):
     return '"%s"' % str(value).replace("\\", "\\\\").replace('"', '\\"')
 
 
-def _extras(title, position_ms):
+def _extras(title, position_ms, buffer_seconds=None):
     extra = []
     if title:
         extra.append({"type": "string", "key": "title", "value": str(title)})
@@ -32,17 +32,19 @@ def _extras(title, position_ms):
         # Kodi 21 implements only string/boolean/int extras; "long" is dropped
         # with "Intent extras data type (long) not implemented".
         extra.append({"type": "int", "key": "position", "value": int(position_ms)})
+    if buffer_seconds is not None:
+        extra.append({"type": "int", "key": "buffer", "value": int(buffer_seconds)})
     return json.dumps(extra, ensure_ascii=False, separators=(",", ":"))
 
 
-def build(url, title=None, position_ms=0, activity=ACTIVITY):
+def build(url, title=None, position_ms=0, activity=ACTIVITY, buffer_seconds=None):
     params = [
         PACKAGE,
         "android.intent.action.VIEW",
         "video/*",
         url,
         "0",
-        _extras(title, position_ms),
+        _extras(title, position_ms, buffer_seconds),
         "",
         "",
         activity or "",
@@ -50,11 +52,11 @@ def build(url, title=None, position_ms=0, activity=ACTIVITY):
     return "StartAndroidActivity(%s)" % ",".join(_quote(p) for p in params)
 
 
-def launch(url, title=None, position_ms=0):
+def launch(url, title=None, position_ms=0, buffer_seconds=None):
     if not common.is_android():
         common.log("StartAndroidActivity needs Android", xbmc.LOGWARNING)
         return False
-    command = build(url, title, position_ms)
+    command = build(url, title, position_ms, buffer_seconds=buffer_seconds)
     common.log("executing: %s" % command)
     try:
         xbmc.executebuiltin(command)

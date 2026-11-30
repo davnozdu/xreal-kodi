@@ -74,6 +74,14 @@ msgctxt "#32024"
 msgid "Republish every source as http://127.0.0.1, even local files. Needed when the receiver cannot open the original path."
 msgstr "Republish every source as http://127.0.0.1, even local files. Needed when the receiver cannot open the original path."
 
+msgctxt "#32043"
+msgid "Buffer: -1 auto, 20/12/5 s, 0 off"
+msgstr "Buffer: -1 auto, 20/12/5 s, 0 off"
+
+msgctxt "#32044"
+msgid "How many seconds of video to keep downloaded ahead. Minus one is auto: 20 s for files, 12 s for live. Zero turns read-ahead off."
+msgstr "How many seconds of video to keep downloaded ahead. Minus one is auto: 20 s for files, 12 s for live. Zero turns read-ahead off."
+
 msgctxt "#32041"
 msgid "Send video to the XREAL glasses"
 msgstr "Send video to the XREAL glasses"
