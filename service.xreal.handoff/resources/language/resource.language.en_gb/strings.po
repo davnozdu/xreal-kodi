@@ -66,6 +66,14 @@ msgctxt "#32022"
 msgid "A short toast confirms that the glasses player was launched."
 msgstr "A short toast confirms that the glasses player was launched."
 
+msgctxt "#32023"
+msgid "Always use the local HTTP proxy"
+msgstr "Always use the local HTTP proxy"
+
+msgctxt "#32024"
+msgid "Republish every source as http://127.0.0.1, even local files. Needed when the receiver cannot open the original path."
+msgstr "Republish every source as http://127.0.0.1, even local files. Needed when the receiver cannot open the original path."
+
 msgctxt "#32030"
 msgid "Kodi could not work out the video source"
 msgstr "Kodi could not work out the video source"

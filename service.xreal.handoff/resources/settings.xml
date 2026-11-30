@@ -39,6 +39,11 @@
                     <default>true</default>
                     <control type="toggle"/>
                 </setting>
+                <setting id="proxy_always" type="boolean" label="32023" help="32024">
+                    <level>2</level>
+                    <default>false</default>
+                    <control type="toggle"/>
+                </setting>
                 <setting id="notify" type="boolean" label="32021" help="32022">
                     <level>2</level>
                     <default>true</default>

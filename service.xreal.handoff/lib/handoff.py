@@ -73,7 +73,7 @@ def media_url(path, allow_proxy=True):
 
     shared = normalize(path)
     if shared:
-        if kodi_major() >= 22:
+        if kodi_major() >= 22 and not common.sb("proxy_always", False):
             return "file://" + shared
         # Kodi 21 and older: shared storage goes through the local proxy, see kodi_major().
         path = shared

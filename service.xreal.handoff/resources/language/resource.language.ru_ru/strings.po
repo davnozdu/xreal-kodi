@@ -67,6 +67,14 @@ msgctxt "#32022"
 msgid "A short toast confirms that the glasses player was launched."
 msgstr "Короткое уведомление подтверждает, что плеер на очках запущен."
 
+msgctxt "#32023"
+msgid "Always use the local HTTP proxy"
+msgstr "Всегда через локальный HTTP-прокси"
+
+msgctxt "#32024"
+msgid "Republish every source as http://127.0.0.1, even local files. Needed when the receiver cannot open the original path."
+msgstr "Отдавать любой источник как http://127.0.0.1, включая локальные файлы. Нужно, когда получатель не может открыть исходный путь."
+
 msgctxt "#32030"
 msgid "Kodi could not work out the video source"
 msgstr "Kodi не смог определить источник видео"
