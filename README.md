@@ -21,15 +21,27 @@ Kodi-аддон `service.xreal.handoff`: отдаёт видео из Kodi в п
 - **Проверка очков.** Быстрый TCP-коннект к лаунчеру очков (`169.254.1.1:8764` /
   `169.254.2.1:8764`); нет очков — видео остаётся в Kodi, ничего не обрывается.
 
-## Установка
+## Установка через репозиторий (автообновление)
 
-1. Собрать zip и репозиторий:
-   ```bash
-   python3 build.py            # dist/service.xreal.handoff-0.1.1.zip + dist/repo/
-   python3 build.py --deploy   # плюс залить на телефон по adb
-   ```
-2. На телефоне: **Add-ons → Install from zip file** → `Download/service.xreal.handoff-0.1.1.zip`.
-3. Kodi перезапустить: сервис стартует при запуске и пишет в лог `[xreal-handoff]`.
+Репозиторий: <https://github.com/davnozdu/xreal-kodi>, индекс — GitHub Pages
+<https://davnozdu.github.io/xreal-kodi/addons.xml>.
+
+1. Один раз поставить сам репозиторий: на телефоне
+   **Add-ons → Install from zip file** → `Download/repository.xreal.handoff-1.0.0.zip`.
+2. Дальше `service.xreal.handoff` живёт в **Add-ons → My add-ons → Program add-ons** и Kodi
+   подтягивает новые версии сам (проверка обновлений при старте).
+3. Первый запуск после установки — перезапустить Kodi, чтобы стартовал сервис. В логе будет
+   `[xreal-handoff] service ready`.
+
+Обновление версии: поднять `version` в `service.xreal.handoff/addon.xml`, затем `python3 build.py`
+(пересобирает zip, `docs/addons.xml` и `.md5`) и закоммитить `docs/` — Pages отдаст новое в течение минуты.
+
+## Сборка и отладка без репозитория
+
+```bash
+python3 build.py            # dist/*.zip + docs/ (index и zips для Pages)
+python3 build.py --deploy   # плюс залить аддон на телефон по adb
+```
 
 Требования: Kodi 21+ на Android, установленный **XREAL Stream** (`org.xrealstream`) 0.2.4+,
 прошивка очков с лаунчером и `xreal_miniplay` из `xreal-one-pro-player`.
