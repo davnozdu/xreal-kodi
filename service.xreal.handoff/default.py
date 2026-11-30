@@ -29,6 +29,48 @@ def main():
         else:
             arg = args[0]
 
+    if args and args[0] == "diag3":
+        import socket
+        for local in ("169.254.1.10", "169.254.2.10", "169.254.1.11", "169.254.2.11"):
+            for kind in (socket.SOCK_DGRAM, socket.SOCK_STREAM):
+                sock = socket.socket(socket.AF_INET, kind)
+                try:
+                    sock.bind((local, 0))
+                    common.log("diag3 bind %s sock%d OK" % (local, kind))
+                except Exception as exc:
+                    common.log("diag3 bind %s sock%d failed: %r" % (local, kind, exc))
+                finally:
+                    sock.close()
+        for host in ("169.254.1.1", "169.254.2.1"):
+            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            try:
+                sock.settimeout(0.4)
+                sock.connect((host, 8764))
+                common.log("diag3 udp %s local=%s" % (host, sock.getsockname()[0]))
+            except Exception as exc:
+                common.log("diag3 udp %s failed: %r" % (host, exc))
+            finally:
+                sock.close()
+        return
+
+    if args and args[0] == "diag2":
+        import glob
+        import os
+        for pattern in ("/sys/bus/usb/devices/*/idVendor", "/sys/class/net/*/address",
+                        "/sys/class/udc/*", "/sys/class/switch/*/state",
+                        "/dev/bus/usb/*/*"):
+            items = sorted(glob.glob(pattern))
+            common.log("diag2 %s -> %d item(s): %s" % (pattern, len(items), items[:6]))
+        for probe in ("/sys/bus/usb/devices", "/proc/net/arp", "/proc/net/dev",
+                      "/sys/class/net", "/proc/asound/cards"):
+            try:
+                with open(probe, "rb") as handle:
+                    head = handle.read(200)
+                common.log("diag2 read %s ok: %r" % (probe, head[:120]))
+            except Exception as exc:
+                common.log("diag2 read %s failed: %r" % (probe, exc))
+        return
+
     if args and args[0] == "diag":
         from lib import glasses
         import subprocess

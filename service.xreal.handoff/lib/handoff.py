@@ -207,6 +207,9 @@ def run(path=None, position=None, title=None, source="manual", force=False,
         if title is None:
             title = playing_title(player, path)
 
+        if not force and not common.sb("xreal_output", True):
+            raise HandoffError("xreal output is switched off", 32041)
+
         # No glasses gate: Kodi only tells the player what to play, the player decides
         # whether to stream to the glasses or play locally. The probe is for logs only.
         common.log("glasses %s (not a blocker)" % ("up" if glasses.connected() else "quiet"),

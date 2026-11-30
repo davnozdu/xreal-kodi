@@ -74,6 +74,14 @@ msgctxt "#32024"
 msgid "Republish every source as http://127.0.0.1, even local files. Needed when the receiver cannot open the original path."
 msgstr "Republish every source as http://127.0.0.1, even local files. Needed when the receiver cannot open the original path."
 
+msgctxt "#32041"
+msgid "Send video to the XREAL glasses"
+msgstr "Send video to the XREAL glasses"
+
+msgctxt "#32042"
+msgid "Master switch for the hand-off. Off - Kodi keeps playing locally, nothing goes to the glasses."
+msgstr "Master switch for the hand-off. Off — Kodi keeps playing locally, nothing goes to the glasses."
+
 msgctxt "#32030"
 msgid "Kodi could not work out the video source"
 msgstr "Kodi could not work out the video source"

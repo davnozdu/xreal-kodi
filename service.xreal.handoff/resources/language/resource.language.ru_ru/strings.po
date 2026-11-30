@@ -75,6 +75,14 @@ msgctxt "#32024"
 msgid "Republish every source as http://127.0.0.1, even local files. Needed when the receiver cannot open the original path."
 msgstr "Отдавать любой источник как http://127.0.0.1, включая локальные файлы. Нужно, когда получатель не может открыть исходный путь."
 
+msgctxt "#32041"
+msgid "Send video to the XREAL glasses"
+msgstr "Передавать видео в очки XREAL"
+
+msgctxt "#32042"
+msgid "Master switch for the hand-off. Off - Kodi keeps playing locally, nothing goes to the glasses."
+msgstr "Главный выключатель передачи. Выключен — Kodi играет сам, в очки ничего не уходит. Удобно, когда очки отключены."
+
 msgctxt "#32030"
 msgid "Kodi could not work out the video source"
 msgstr "Kodi не смог определить источник видео"
