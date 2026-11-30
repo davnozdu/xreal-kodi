@@ -243,10 +243,7 @@ def run(path=None, position=None, title=None, source="manual", force=False,
         if is_live(path):
             # A live playlist has no stable offset: seeking into it desyncs audio.
             resume_at = 0
-        try:
-            buffer_seconds = int(common.ss("buffer", "-1") or "-1")
-        except ValueError:
-            buffer_seconds = -1
+        buffer_seconds = common.si("buffer", -1)
         if not intent.launch(url, title, resume_at, buffer_seconds=buffer_seconds):
             if playing:
                 resume_in_kodi(path, position)
