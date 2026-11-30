@@ -101,11 +101,15 @@ def main():
     if os.path.isdir(ZIPS):
         shutil.rmtree(ZIPS)
     os.makedirs(ZIPS)
-    service_zip, _ = pack(ADDON_ID, ZIPS)
+    # Kodi resolves zips as <datadir>/<addonid>/<addonid>-<version>.zip when the
+    # repository declares datadir zip="true".
+    service_zip, _ = pack(ADDON_ID, os.path.join(ZIPS, ADDON_ID))
     shutil.copy2(service_zip, os.path.join(DIST, os.path.basename(service_zip)))
-    repo_zip, _ = pack(REPO_ID, DIST)
-    shutil.copy2(repo_zip, os.path.join(ZIPS, os.path.basename(repo_zip)))
+    repo_zip, _ = pack(REPO_ID, os.path.join(ZIPS, REPO_ID))
+    shutil.copy2(repo_zip, os.path.join(DIST, os.path.basename(repo_zip)))
     addons_xml(DOCS, [ADDON_ID, REPO_ID])
+    for addon_id, path in ((ADDON_ID, service_zip), (REPO_ID, repo_zip)):
+        shutil.copy2(path, os.path.join(ZIPS, os.path.basename(path)))
     print("GitHub Pages source: %s - install %s once, Kodi updates the rest"
           % (PAGES_URL, os.path.basename(repo_zip)))
     if "--deploy" in sys.argv:
