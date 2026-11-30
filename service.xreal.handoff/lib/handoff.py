@@ -106,6 +106,29 @@ def playing_title(player, path):
     return os.path.basename(path.rstrip("/")) or common.lang(32036)
 
 
+def resume_in_kodi(path, position_ms=0):
+    """Put playback back into Kodi after a failed hand-off, same position."""
+    try:
+        command = 'PlayMedia("%s")' % str(path).replace('"', "")
+        common.log("resuming in kodi: %s" % command, xbmc.LOGWARNING)
+        xbmc.executebuiltin(command)
+        player = xbmc.Player()
+        deadline = time.time() + 12.0
+        while time.time() < deadline:
+            xbmc.sleep(250)
+            try:
+                if player.isPlayingVideo():
+                    if position_ms and position_ms > 2000:
+                        xbmc.sleep(300)
+                        player.seekTime(position_ms / 1000.0)
+                    return True
+            except Exception:
+                pass
+    except Exception as exc:
+        common.log("resume in kodi failed: %r" % exc, xbmc.LOGERROR)
+    return False
+
+
 def run(path=None, position=None, title=None, source="manual", force=False,
         allow_proxy=True):
     """Hand the current or given item over to XREAL Stream."""
@@ -161,6 +184,8 @@ def run(path=None, position=None, title=None, source="manual", force=False,
 
         resume_at = position if common.sb("resume", True) else 0
         if not intent.launch(url, title, resume_at):
+            if playing:
+                resume_in_kodi(path, position)
             raise HandoffError("launch failed", 32034)
         if common.sb("notify", True):
             common.toast(common.lang(32037))
