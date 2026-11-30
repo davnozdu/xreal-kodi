@@ -11,6 +11,7 @@ the target package read access, so local files need no proxy.
 """
 
 import json
+import uuid
 
 import xbmc
 
@@ -25,7 +26,9 @@ def _quote(value):
 
 
 def _extras(title, position_ms, buffer_seconds=None):
-    extra = []
+    # A fresh id per hand-off: XREAL Stream plays an intent only once, so Android
+    # relaunching its window with the same intent (after an update) does not replay it.
+    extra = [{"type": "string", "key": "handoff_id", "value": uuid.uuid4().hex}]
     if title:
         extra.append({"type": "string", "key": "title", "value": str(title)})
     if position_ms and int(position_ms) > 0:
