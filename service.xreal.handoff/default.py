@@ -29,6 +29,15 @@ def main():
         else:
             arg = args[0]
 
+    if args and args[0] in ("on", "off", "toggle"):
+        addon = xbmcaddon.Addon()
+        new = {"on": "true", "off": "false"}.get(args[0])
+        if new is None:
+            new = "false" if addon.getSettingBool("xreal_output") else "true"
+        addon.setSetting("xreal_output", new)
+        common.toast("XREAL: %s" % ("glasses on" if new == "true" else "phone only"))
+        return
+
     if args and args[0] == "diag3":
         import socket
         for local in ("169.254.1.10", "169.254.2.10", "169.254.1.11", "169.254.2.11"):

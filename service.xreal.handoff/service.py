@@ -18,7 +18,7 @@ from lib import handoff
 from lib import link
 from lib import proxy
 
-SETTLE_SECONDS = 3.0
+SETTLE_SECONDS = 1.0
 
 
 class PlayerMonitor(xbmc.Monitor):
