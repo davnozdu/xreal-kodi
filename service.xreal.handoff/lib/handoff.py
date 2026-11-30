@@ -10,6 +10,8 @@ import time
 import xbmc
 import xbmcvfs
 
+from urllib.request import Request, urlopen
+
 from . import common
 from . import glasses
 from . import intent
@@ -106,6 +108,31 @@ def playing_title(player, path):
     return os.path.basename(path.rstrip("/")) or common.lang(32036)
 
 
+def _hls_alive(url):
+    try:
+        request = urlopen(Request(url, headers={"User-Agent": "Kodi/XREAL-Handoff"}),
+                          timeout=4)
+        head = request.read(64)
+        request.close()
+        return head.startswith(b"#EXTM3U")
+    except Exception:
+        return False
+
+
+def hls_equivalent(path):
+    """DASH manifests never reach the glasses (no frames), but the same packager
+    usually publishes the identical asset as HLS next to it:
+    ``.../x.ism/.mpd`` -> ``.../x.ism/manifest.m3u8``, ``x.mpd`` -> ``x.m3u8``."""
+    low = str(path).lower().split("?")[0]
+    if not low.endswith(".mpd"):
+        return None
+    if low.endswith("/.mpd"):
+        candidate = path[: -len("/.mpd")] + "/manifest.m3u8"
+    else:
+        candidate = path[: -len(".mpd")] + ".m3u8"
+    return candidate if _hls_alive(candidate) else None
+
+
 def is_live(path=None):
     """True for IPTV/live streams, where the play time is not a file offset.
 
@@ -186,6 +213,11 @@ def run(path=None, position=None, title=None, source="manual", force=False,
                    xbmc.LOGDEBUG)
 
         url = media_url(path, allow_proxy)
+        if url.lower().startswith("http"):
+            alt = hls_equivalent(url)
+            if alt:
+                common.log("dash manifest has no frames on the glasses, using hls: %s" % alt)
+                url = alt
         common.log("%s handoff: %s -> %s (%.1fs)" % (
             source, path, url, (position or 0) / 1000.0))
 
