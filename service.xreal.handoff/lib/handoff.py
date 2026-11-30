@@ -106,15 +106,24 @@ def playing_title(player, path):
     return os.path.basename(path.rstrip("/")) or common.lang(32036)
 
 
-def is_live():
-    """True for IPTV/live streams, where the play time is not a file offset."""
+def is_live(path=None):
+    """True for IPTV/live streams, where the play time is not a file offset.
+
+    Kodi reports a rolling window as TotalTime for live HLS, so the duration alone is
+    not enough: the URL is the only other hint a plain plugin stream gives us."""
     try:
         if xbmc.getInfoLabel("VideoPlayer.IsLiveTV") == "true":
             return True
         total = (xbmc.getInfoLabel("VideoPlayer.TotalTime") or "").strip()
-        return total in ("", "00:00:00", "0")
+        if total in ("", "00:00:00", "0"):
+            return True
+        if path:
+            low = str(path).lower().split("?")[0]
+            if "live" in low or low.endswith((".m3u8", ".mpd", ".ts")):
+                return True
     except Exception:
-        return False
+        pass
+    return False
 
 
 def resume_in_kodi(path, position_ms=0):
@@ -196,7 +205,7 @@ def run(path=None, position=None, title=None, source="manual", force=False,
             xbmc.sleep(300)
 
         resume_at = position if common.sb("resume", True) else 0
-        if is_live():
+        if is_live(path):
             # A live playlist has no stable offset: seeking into it desyncs audio.
             resume_at = 0
         if not intent.launch(url, title, resume_at):
