@@ -1,0 +1,98 @@
+# xreal-kodi
+
+Kodi-аддон `service.xreal.handoff`: отдаёт видео из Kodi в плеер на очках **XREAL One Pro**.
+
+Фильм, серия или телеканал стартует в Kodi → по кнопке (или автоматически) видео уходит
+в приложение **XREAL Stream**, оно забирает источник у телефона и гонит H.264 по USB в очки.
+Дальше играет штатный `xreal_miniplay` на очках: 3DoF, управление кнопками на дужках,
+звук в очках или на телефоне — всё как при обычном запуске XREAL Stream.
+
+## Что умеет
+
+- **Кнопка/пункт меню.** Контекстное меню «Играть в очках XREAL», запуск из Program add-ons,
+  любая физическая кнопка через keymap (`RunScript(service.xreal.handoff)`), избранное Kodi.
+- **Автопередача.** Настройка «передавать автоматически при старте видео» + порог по
+  длительности (трейлеры и заставки остаются в Kodi) и проверка, что очки подключены.
+- **Продолжение с места.** Позиция Kodi передаётся в XREAL Stream как extra `position`,
+  очки начинают с того же места.
+- **Любые источники:** `http(s)` (Plex, Jellyfin, YouTube, IPTV/PVR, HLS) уходят напрямую;
+  локальные файлы, SMB/NFS/UPnP и прочие пути Kodi поднимаются локальным HTTP-прокси
+  с поддержкой Range — XREAL Stream забирает их как обычный http-поток.
+- **Проверка очков.** Быстрый TCP-коннект к лаунчеру очков (`169.254.1.1:8764` /
+  `169.254.2.1:8764`); нет очков — видео остаётся в Kodi, ничего не обрывается.
+
+## Установка
+
+1. Собрать zip и репозиторий:
+   ```bash
+   python3 build.py            # dist/service.xreal.handoff-0.1.1.zip + dist/repo/
+   python3 build.py --deploy   # плюс залить на телефон по adb
+   ```
+2. На телефоне: **Add-ons → Install from zip file** → `Download/service.xreal.handoff-0.1.1.zip`.
+3. Kodi перезапустить: сервис стартует при запуске и пишет в лог `[xreal-handoff]`.
+
+Требования: Kodi 21+ на Android, установленный **XREAL Stream** (`org.xrealstream`) 0.2.4+,
+прошивка очков с лаунчером и `xreal_miniplay` из `xreal-one-pro-player`.
+
+## Как пользоваться
+
+| Способ | Как |
+| --- | --- |
+| Контекстное меню | долгое нажатие на фильм/серию → **Играть в очках XREAL** |
+| Program add-ons | Add-ons → Program add-ons → **XREAL Handoff** |
+| Кнопка | `userdata/keymaps/xreal-handoff.xml`, шаблон в `resources/keymaps/`: `<f4>RunScript(service.xreal.handoff)</f4>` |
+| Избранное | добавить аддон в Favourites — запуск одним тапом с домашнего экрана |
+| Автоматически | Settings аддона → «Передавать в очки автоматически при старте видео» |
+
+Настройки аддона: автопередача, порог длительности, «только при подключённых очках»,
+передача позиции, уведомление после передачи.
+
+## Как это работает внутри
+
+```
+Kodi (Python)                     Android                     очки
+─────────────────────────────────────────────────────────────────────
+service.py  ── монитор плеера ─┐
+  ├─ proxy.py (127.0.0.1:port) │  StartAndroidActivity(VIEW, uri, extras)
+  ├─ link.py  (control socket) │ ─────────────────────────► org.xrealstream
+  └─ handoff.py ───────────────┘                              │ TCP 8764 START
+                                                              ▼
+                                                        xreal_miniplay
+```
+
+Kodi запускает каждый скрипт в отдельном интерпретаторе, поэтому сервис держит
+HTTP-прокси и сокет управления, а кнопка/контекстное меню посылают ему команду
+через loopback (`special://profile/addon_data/service.xreal.handoff/control.json`).
+
+## Важные детали Android/Kodi (проверено на устройстве)
+
+- `StartAndroidActivity(package,intent,dataType,dataURI,flags,extras,action,category,className)` —
+  extras передаются JSON-массивом `{"type","key","value"}`. **Kodi 21 поддерживает только
+  `string`/`boolean`/`int`**: на `long` пишет `Intent extras data type (long) not implemented`
+  и выбрасывает значение. В extras попадают `title` и `position` (мс, `int`).
+- **Kodi 21 не умеет отдавать `file://`**: `FileUriExposedException`, intent уходит с пустым
+  `dat=`. Переделку в `content://` через FileProvider добавили в Kodi 22, поэтому на 21.x
+  локальные файлы идут через прокси, а на 22+ аддон сам отдаёт `file:///storage/...`
+  (см. `handoff.kodi_major()`).
+- HTTP-источники (Plex/Jellyfin/IPTV) не проксируются — XREAL Stream тянет их сам.
+
+## Диагностика
+
+```bash
+adb shell 'grep -i xreal-handoff /sdcard/Android/data/org.xbmc.kodi/files/.kodi/temp/kodi.log | tail'
+adb logcat -s XrealStream:*        # START/STATUS, "First frame", "audio aligned"
+```
+В логе аддон печатает строку вида
+`button handoff: <path> -> <url> (<позиция>)` и саму команду `StartAndroidActivity(...)`.
+
+Типичные причины отказа (аддон показывает их тостом):
+- «Очки не найдены» — нет USB-связи, `169.254.1.1:8764` не отвечает.
+- «Плагин вернул служебный путь (plugin://)» — видео-аддон не развернул ссылку;
+  нужен источник с прямым URL, сетевой путь или файл.
+- «Локальный HTTP-прокси не запустился» — сервис не работает (Kodi не перезапущен).
+
+## Статус
+
+Проверено вживую на OnePlus 15 + XREAL One Pro: Kodi 23.0-ALPHA1 (nightly) —
+локальный файл, передача с позиции 5.8 с, `START 5773 → OK`, первый кадр 1920×1080,
+звук синхронизирован. На Kodi 21.2 тот же путь работает через прокси.

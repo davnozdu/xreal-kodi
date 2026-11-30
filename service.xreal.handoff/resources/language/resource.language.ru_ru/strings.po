@@ -1,0 +1,104 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: service.xreal.handoff 0.1.0\n"
+"Language: ru_RU\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgctxt "#32000"
+msgid "General"
+msgstr "Основное"
+
+msgctxt "#32001"
+msgid "Handing Kodi video over to the XREAL One Pro player"
+msgstr "Передача видео из Kodi в плеер очков XREAL One Pro"
+
+msgctxt "#32010"
+msgid "Hand off automatically when video starts"
+msgstr "Передавать в очки автоматически при старте видео"
+
+msgctxt "#32011"
+msgid "Send every movie, episode or live channel to the glasses right after playback begins."
+msgstr "Отправлять каждый фильм, серию или телеканал в очки сразу после начала воспроизведения."
+
+msgctxt "#32012"
+msgid "Automatic hand-off only when the glasses are connected"
+msgstr "Автоматически только при подключённых очках"
+
+msgctxt "#32013"
+msgid "Check the glasses' launcher before taking the video away from Kodi."
+msgstr "Проверять лаунчер очков, прежде чем забирать видео у Kodi."
+
+msgctxt "#32014"
+msgid "Minimum duration in seconds"
+msgstr "Минимальная длительность, секунды"
+
+msgctxt "#32015"
+msgid "Shorter clips stay in Kodi: trailers, intros and samples are not sent."
+msgstr "Более короткие ролики остаются в Kodi: трейлеры, заставки и семплы не передаются."
+
+msgctxt "#32016"
+msgid "Require the glasses to be connected"
+msgstr "Требовать подключённые очки"
+
+msgctxt "#32017"
+msgid "Do not take the video away from Kodi when the glasses are not on the USB link."
+msgstr "Не забирать видео у Kodi, если очки не подключены по USB."
+
+msgctxt "#32018"
+msgid "Pass the playback position"
+msgstr "Передавать позицию просмотра"
+
+msgctxt "#32019"
+msgid "Continue in the glasses from the point Kodi had reached."
+msgstr "Продолжать в очках с того места, где остановился Kodi."
+
+msgctxt "#32020"
+msgid "Play in XREAL glasses"
+msgstr "Играть в очках XREAL"
+
+msgctxt "#32021"
+msgid "Show a notification after the hand-off"
+msgstr "Показывать уведомление после передачи"
+
+msgctxt "#32022"
+msgid "A short toast confirms that the glasses player was launched."
+msgstr "Короткое уведомление подтверждает, что плеер на очках запущен."
+
+msgctxt "#32030"
+msgid "Kodi could not work out the video source"
+msgstr "Kodi не смог определить источник видео"
+
+msgctxt "#32031"
+msgid "The add-on returned a service path (plugin://). Use a source that resolves to a direct URL, a network share or a file."
+msgstr "Плагин вернул служебный путь (plugin://). Нужен источник с прямой ссылкой, сетевая папка или файл."
+
+msgctxt "#32032"
+msgid "Nothing is playing right now"
+msgstr "Сейчас ничего не воспроизводится"
+
+msgctxt "#32033"
+msgid "XREAL glasses not found. Connect them over USB"
+msgstr "Очки XREAL не найдены. Подключите их по USB"
+
+msgctxt "#32034"
+msgid "Could not start XREAL Stream"
+msgstr "Не удалось запустить XREAL Stream"
+
+msgctxt "#32035"
+msgid "Local HTTP proxy did not start"
+msgstr "Локальный HTTP-прокси не запустился"
+
+msgctxt "#32036"
+msgid "Video"
+msgstr "Видео"
+
+msgctxt "#32037"
+msgid "Video sent to the glasses"
+msgstr "Видео отправлено в очки"
+
+msgctxt "#32038"
+msgid "Could not send the video to the glasses"
+msgstr "Не удалось отправить видео в очки"

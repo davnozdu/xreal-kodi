@@ -1,0 +1,103 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: service.xreal.handoff 0.1.0\n"
+"Language: en_GB\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#32000"
+msgid "General"
+msgstr "General"
+
+msgctxt "#32001"
+msgid "Handing Kodi video over to the XREAL One Pro player"
+msgstr "Handing Kodi video over to the XREAL One Pro player"
+
+msgctxt "#32010"
+msgid "Hand off automatically when video starts"
+msgstr "Hand off automatically when video starts"
+
+msgctxt "#32011"
+msgid "Send every movie, episode or live channel to the glasses right after playback begins."
+msgstr "Send every movie, episode or live channel to the glasses right after playback begins."
+
+msgctxt "#32012"
+msgid "Automatic hand-off only when the glasses are connected"
+msgstr "Automatic hand-off only when the glasses are connected"
+
+msgctxt "#32013"
+msgid "Check the glasses' launcher before taking the video away from Kodi."
+msgstr "Check the glasses' launcher before taking the video away from Kodi."
+
+msgctxt "#32014"
+msgid "Minimum duration in seconds"
+msgstr "Minimum duration in seconds"
+
+msgctxt "#32015"
+msgid "Shorter clips stay in Kodi: trailers, intros and samples are not sent."
+msgstr "Shorter clips stay in Kodi: trailers, intros and samples are not sent."
+
+msgctxt "#32016"
+msgid "Require the glasses to be connected"
+msgstr "Require the glasses to be connected"
+
+msgctxt "#32017"
+msgid "Do not take the video away from Kodi when the glasses are not on the USB link."
+msgstr "Do not take the video away from Kodi when the glasses are not on the USB link."
+
+msgctxt "#32018"
+msgid "Pass the playback position"
+msgstr "Pass the playback position"
+
+msgctxt "#32019"
+msgid "Continue in the glasses from the point Kodi had reached."
+msgstr "Continue in the glasses from the point Kodi had reached."
+
+msgctxt "#32020"
+msgid "Play in XREAL glasses"
+msgstr "Play in XREAL glasses"
+
+msgctxt "#32021"
+msgid "Show a notification after the hand-off"
+msgstr "Show a notification after the hand-off"
+
+msgctxt "#32022"
+msgid "A short toast confirms that the glasses player was launched."
+msgstr "A short toast confirms that the glasses player was launched."
+
+msgctxt "#32030"
+msgid "Kodi could not work out the video source"
+msgstr "Kodi could not work out the video source"
+
+msgctxt "#32031"
+msgid "The add-on returned a service path (plugin://). Use a source that resolves to a direct URL, a network share or a file."
+msgstr "The add-on returned a service path (plugin://). Use a source that resolves to a direct URL, a network share or a file."
+
+msgctxt "#32032"
+msgid "Nothing is playing right now"
+msgstr "Nothing is playing right now"
+
+msgctxt "#32033"
+msgid "XREAL glasses not found. Connect them over USB"
+msgstr "XREAL glasses not found. Connect them over USB"
+
+msgctxt "#32034"
+msgid "Could not start XREAL Stream"
+msgstr "Could not start XREAL Stream"
+
+msgctxt "#32035"
+msgid "Local HTTP proxy did not start"
+msgstr "Local HTTP proxy did not start"
+
+msgctxt "#32036"
+msgid "Video"
+msgstr "Video"
+
+msgctxt "#32037"
+msgid "Video sent to the glasses"
+msgstr "Video sent to the glasses"
+
+msgctxt "#32038"
+msgid "Could not send the video to the glasses"
+msgstr "Could not send the video to the glasses"

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<settings version="1">
+    <section id="service.xreal.handoff">
+        <category id="general" label="32000" help="32001">
+            <group id="1">
+                <setting id="auto" type="boolean" label="32010" help="32011">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="auto_glasses_only" type="boolean" label="32012" help="32013">
+                    <level>1</level>
+                    <default>true</default>
+                    <dependencies>
+                        <dependency type="enable" setting="auto">true</dependency>
+                    </dependencies>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="min_seconds" type="integer" label="32014" help="32015">
+                    <level>1</level>
+                    <default>60</default>
+                    <constraints>
+                        <minimum>0</minimum>
+                        <step>15</step>
+                        <maximum>7200</maximum>
+                    </constraints>
+                    <dependencies>
+                        <dependency type="enable" setting="auto">true</dependency>
+                    </dependencies>
+                    <control type="number" format="integer"/>
+                </setting>
+                <setting id="require_glasses" type="boolean" label="32016" help="32017">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="resume" type="boolean" label="32018" help="32019">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="notify" type="boolean" label="32021" help="32022">
+                    <level>2</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
+            </group>
+        </category>
+    </section>
+</settings>

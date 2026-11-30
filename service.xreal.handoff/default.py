@@ -1,0 +1,54 @@
+# -*- coding: utf-8 -*-
+"""Program entry point and keymap target.
+
+    RunScript(service.xreal.handoff)              -> hand over what is playing
+    RunScript(service.xreal.handoff,glasses)      -> report whether glasses are up
+    RunScript(service.xreal.handoff,<kodi path>)  -> hand over that exact path
+"""
+
+import sys
+
+import xbmc
+
+from lib import common
+from lib import handoff
+from lib import link
+
+COMMANDS = ("handoff", "status", "glasses")
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a]
+    command = "handoff"
+    arg = ""
+    if args:
+        if args[0] in COMMANDS:
+            command = args[0]
+            arg = args[1] if len(args) > 1 else ""
+        else:
+            arg = args[0]
+
+    reply = link.request(command, arg)
+    if reply is not None:
+        common.log("service handled %s: %s" % (command, reply), xbmc.LOGDEBUG)
+        if not reply.get("ok"):
+            common.toast(common.lang(32038))
+        return
+
+    common.log("service offline, running %s locally" % command, xbmc.LOGWARNING)
+    if command == "glasses":
+        from lib import glasses
+        common.toast("XREAL: " + ("connected" if glasses.connected(force=True)
+                                  else common.lang(32033)))
+        return
+    try:
+        handoff.run(path=arg or None, source="script", allow_proxy=False)
+    except handoff.HandoffError as exc:
+        common.toast(exc.text())
+    except Exception as exc:
+        common.log("local handoff crashed: %r" % exc, xbmc.LOGERROR)
+        common.toast(common.lang(32038))
+
+
+if __name__ == "__main__":
+    main()

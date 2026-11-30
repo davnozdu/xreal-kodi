@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Шаблон: скопируйте в
+      Android/data/org.xbmc.kodi/files/.kodi/userdata/keymaps/xreal-handoff.xml
+    и перезапустите Kodi.
+
+    Нужные строки оставьте, остальные удалите. Привязка "кнопки" к передаче
+    видео в очки выполняется builtin-командой RunScript.
+-->
+<keymap>
+    <!-- Клавиатура / пульт с буквами -->
+    <global>
+        <keyboard>
+            <f4>RunScript(service.xreal.handoff)</f4>
+            <!-- <f4 mod="longpress">RunScript(service.xreal.handoff)</f4> -->
+        </keyboard>
+        <remote>
+            <!-- <play>RunScript(service.xreal.handoff)</play> -->
+            <!-- <title>RunScript(service.xreal.handoff)</title> -->
+        </remote>
+    </global>
+
+    <!-- Только во время просмотра видео -->
+    <fullscreenvideo>
+        <keyboard>
+            <f4>RunScript(service.xreal.handoff)</f4>
+        </keyboard>
+        <!-- Геймпад: кнопка Y -->
+        <joystick profile="game.controller.default">
+            <!-- <y>RunScript(service.xreal.handoff)</y> -->
+        </joystick>
+    </fullscreenvideo>
+</keymap>
