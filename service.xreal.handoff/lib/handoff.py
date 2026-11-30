@@ -106,6 +106,17 @@ def playing_title(player, path):
     return os.path.basename(path.rstrip("/")) or common.lang(32036)
 
 
+def is_live():
+    """True for IPTV/live streams, where the play time is not a file offset."""
+    try:
+        if xbmc.getInfoLabel("VideoPlayer.IsLiveTV") == "true":
+            return True
+        total = (xbmc.getInfoLabel("VideoPlayer.TotalTime") or "").strip()
+        return total in ("", "00:00:00", "0")
+    except Exception:
+        return False
+
+
 def resume_in_kodi(path, position_ms=0):
     """Put playback back into Kodi after a failed hand-off, same position."""
     try:
@@ -183,6 +194,9 @@ def run(path=None, position=None, title=None, source="manual", force=False,
             xbmc.sleep(300)
 
         resume_at = position if common.sb("resume", True) else 0
+        if is_live():
+            # A live playlist has no stable offset: seeking into it desyncs audio.
+            resume_at = 0
         if not intent.launch(url, title, resume_at):
             if playing:
                 resume_in_kodi(path, position)

@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Background service: owns the proxy, watches playback and executes hand-offs."""
+"""Background service: owns the proxy, watches playback and executes hand-offs.
 
-import os
+Kodi's Monitor notification callbacks (onAVStarted/onPlayBackStarted) are not
+delivered reliably on every build (missing entirely on 22.0-RC2 here), so the
+service polls the player instead: it is one call per second and cannot be missed.
+"""
+
 import sys
 import threading
 import time
@@ -14,14 +18,12 @@ from lib import handoff
 from lib import link
 from lib import proxy
 
+SETTLE_SECONDS = 3.0
+
 
 class PlayerMonitor(xbmc.Monitor):
-    def __init__(self, service):
+    def __init__(self):
         xbmc.Monitor.__init__(self)
-        self.service = service
-
-    def onAVStart(self):
-        self.service.auto_start()
 
     def onSettingsChanged(self):
         common.log("settings changed")
@@ -53,7 +55,8 @@ class Service(object):
             return False
 
     def _spawn(self, path, source):
-        thread = threading.Thread(target=self._work, args=(path, source), name="xreal-handoff")
+        thread = threading.Thread(target=self._work, args=(path, source),
+                                  name="xreal-handoff")
         thread.daemon = True
         thread.start()
         return {"ok": True, "accepted": True}
@@ -70,59 +73,73 @@ class Service(object):
             common.toast(common.lang(32038))
 
     # -- automatic mode ---------------------------------------------------
-    def auto_start(self):
-        if not common.sb("auto", False):
-            return
-        thread = threading.Thread(target=self._auto, name="xreal-auto")
-        thread.daemon = True
-        thread.start()
-
-    def _auto(self):
+    def watch(self):
+        """Follow the player and hand each new video over once."""
         player = xbmc.Player()
-        path = ""
-        duration = 0.0
-        deadline = time.time() + 8.0
-        while time.time() < deadline:
-            if self.monitor is not None and self.monitor.abortRequested():
+        current = None
+        handed = None
+        started = 0.0
+        while not self.monitor.abortRequested():
+            if self.monitor.waitForAbort(1.0):
                 return
+            if not self._safe(player):
+                if current is not None:
+                    common.log("watch: playback stopped", xbmc.LOGDEBUG)
+                current = None
+                handed = None
+                continue
             try:
-                if not player.isPlayingVideo():
-                    return
                 path = player.getPlayingFile() or ""
+            except Exception:
+                continue
+            if not path:
+                continue
+            if current != path:
+                current = path
+                started = time.time()
+                common.log("watch: playback started: %s" % path, xbmc.LOGDEBUG)
+                continue
+            if handed == path or time.time() - started < SETTLE_SECONDS:
+                continue
+            if not common.sb("auto", False):
+                continue
+            duration = 0.0
+            try:
                 duration = player.getTotalTime() or 0.0
             except Exception:
-                path = ""
-                duration = 0.0
-            if path and duration > 0:
-                break
-            xbmc.sleep(300)
-
-        if not path:
-            common.log("auto: no playing file, skip", xbmc.LOGDEBUG)
-            return
-        minimum = common.si("min_seconds", 60)
-        if duration and minimum and duration < minimum:
-            common.log("auto: %.0fs is below the %ds threshold" % (duration, minimum))
-            return
-        if common.sb("auto_glasses_only", True) and not glasses.connected():
-            common.log("auto: glasses not connected")
-            return
-        try:
-            position = int(player.getTime() * 1000)
-        except Exception:
+                pass
+            minimum = common.si("min_seconds", 0)
+            if duration and minimum and duration < minimum:
+                common.log("auto: %.0fs is below the %ds threshold" % (duration, minimum))
+                handed = path
+                continue
+            if common.sb("auto_glasses_only", True) and not glasses.connected():
+                common.log("auto: glasses not connected, keeping it in kodi")
+                handed = path
+                continue
             position = 0
-        common.log("auto: handing off %s" % path)
-        self._work(path=path, source="auto", position=position)
+            try:
+                position = int(player.getTime() * 1000)
+            except Exception:
+                position = 0
+            if handoff.is_live():
+                position = 0
+            handed = path
+            common.log("auto: handing off %s" % path)
+            thread = threading.Thread(target=self._work,
+                                      args=(path, "auto", position),
+                                      name="xreal-handoff")
+            thread.daemon = True
+            thread.start()
 
     # -- lifecycle --------------------------------------------------------
     def start(self):
         proxy.ensure()
         self.control = link.serve(self.dispatch)
-        self.monitor = PlayerMonitor(self)
+        self.monitor = PlayerMonitor()
         common.log("service ready (kodi %s, python %s)" % (
             xbmc.getInfoLabel("System.BuildVersion"), sys.version.split()[0]))
-        while not self.monitor.abortRequested():
-            self.monitor.waitForAbort(1.0)
+        self.watch()
 
 
 def main():

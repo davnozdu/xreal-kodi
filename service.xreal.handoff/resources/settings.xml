@@ -5,7 +5,7 @@
             <group id="1">
                 <setting id="auto" type="boolean" label="32010" help="32011">
                     <level>0</level>
-                    <default>false</default>
+                    <default>true</default>
                     <control type="toggle"/>
                 </setting>
                 <setting id="auto_glasses_only" type="boolean" label="32012" help="32013">
@@ -18,7 +18,7 @@
                 </setting>
                 <setting id="min_seconds" type="integer" label="32014" help="32015">
                     <level>1</level>
-                    <default>60</default>
+                    <default>0</default>
                     <constraints>
                         <minimum>0</minimum>
                         <step>15</step>

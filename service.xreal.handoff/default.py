@@ -9,6 +9,7 @@
 import sys
 
 import xbmc
+import xbmcaddon
 
 from lib import common
 from lib import handoff
@@ -27,6 +28,15 @@ def main():
             arg = args[1] if len(args) > 1 else ""
         else:
             arg = args[0]
+
+    if args and args[0].startswith("set:"):
+        addon = xbmcaddon.Addon()
+        for pair in args[0][4:].split(","):
+            key, _, value = pair.partition("=")
+            if key.strip():
+                addon.setSetting(key.strip(), value.strip())
+        common.toast("XREAL Handoff: settings saved")
+        return
 
     reply = link.request(command, arg)
     if reply is not None:
