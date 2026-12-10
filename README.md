@@ -1,5 +1,7 @@
 # xreal-kodi
 
+[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-EA4AAA?logo=github&logoColor=white)](https://github.com/sponsors/davnozdu)
+
 Kodi-аддон `service.xreal.handoff`: отдаёт видео из Kodi в плеер на очках **XREAL One Pro**.
 
 Фильм, серия или телеканал стартует в Kodi → по кнопке (или автоматически) видео уходит
@@ -110,3 +112,13 @@ adb logcat -s XrealStream:*        # START/STATUS, "First frame", "audio aligned
 Проверено вживую на OnePlus 15 + XREAL One Pro: Kodi 23.0-ALPHA1 (nightly) —
 локальный файл, передача с позиции 5.8 с, `START 5773 → OK`, первый кадр 1920×1080,
 звук синхронизирован. На Kodi 21.2 тот же путь работает через прокси.
+
+## Поддержать проект
+
+Проект делается один, в свободное время и бесплатно. Если он сэкономил вам время —
+можно отблагодарить:
+
+- **GitHub Sponsors**: https://github.com/sponsors/davnozdu — разово или ежемесячно
+- **PayPal**: https://paypal.me/davnozdu
+
+[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-EA4AAA?logo=github&logoColor=white)](https://github.com/sponsors/davnozdu)
