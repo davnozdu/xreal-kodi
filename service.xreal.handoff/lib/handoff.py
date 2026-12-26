@@ -134,23 +134,17 @@ def hls_equivalent(path):
 
 
 def is_live(path=None):
-    """True for IPTV/live streams, where the play time is not a file offset.
-
-    Kodi reports a rolling window as TotalTime for live HLS, so the duration alone is
-    not enough: the URL is the only other hint a plain plugin stream gives us."""
+    """A manifest can describe either a film or a live stream."""
     try:
         if xbmc.getInfoLabel("VideoPlayer.IsLiveTV") == "true":
             return True
         total = (xbmc.getInfoLabel("VideoPlayer.TotalTime") or "").strip()
-        if total in ("", "00:00:00", "0"):
-            return True
-        if path:
-            low = str(path).lower().split("?")[0]
-            if "live" in low or low.endswith((".m3u8", ".mpd", ".ts")):
-                return True
     except Exception:
-        pass
-    return False
+        total = ""
+    low = str(path or "").lower().split("?", 1)[0]
+    if low.startswith("pvr://channels/") or re.search(r"/live(?:[./_-]|$)", low):
+        return True
+    return total in ("", "00:00:00", "0:00", "0") and low.endswith((".m3u8", ".mpd", ".ts"))
 
 
 def resume_in_kodi(path, position_ms=0):
@@ -224,6 +218,7 @@ def run(path=None, position=None, title=None, source="manual", force=False,
         common.log("%s handoff: %s -> %s (%.1fs)" % (
             source, path, url, (position or 0) / 1000.0))
 
+        live = playing and is_live(path)
         if playing:
             try:
                 player.stop()
@@ -240,7 +235,7 @@ def run(path=None, position=None, title=None, source="manual", force=False,
             xbmc.sleep(300)
 
         resume_at = position if common.sb("resume", True) else 0
-        if is_live(path):
+        if live:
             # A live playlist has no stable offset: seeking into it desyncs audio.
             resume_at = 0
         buffer_seconds = common.si("buffer", -1)
